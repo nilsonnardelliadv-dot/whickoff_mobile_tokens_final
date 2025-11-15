@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório Dinâmico – Wyckoff/Fibonacci (CoinMarketCap Style) - MOD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg-body: #f5f7fa;
+            --bg-card: #ffffff;
+            --bg-card-alt: #f7f9fc;
+            --border-card: #e2e8f0;
+            --border-soft: #e5ecf5;
+            --text-main: #1e2733;
+            --text-muted: #6b7280;
+            --accent: #3861fb;
+            --accent-soft: rgba(56, 97, 251, 0.08);
+            --accent-strong: #1b44d1;
+            --positive: #16a34a;
+            --negative: #dc2626;
+            --neutral: #f59e0b;
+
+            --score-high: #16a34a;
+            --score-mid: #f97316;
+            --score-low: #dc2626;
+
+            --shadow-soft: 0 10px 30px rgba(15,23,42,0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-body);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+            padding: 10px;
+        }
+
+        h1 {
+            margin: 8px 0 4px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .disclaimer {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            border: 1px solid var(--border-card);
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 10px;
+        }
+
+        .disclaimer strong {
+            color: var(--text-main);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .top-bar button {
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.78rem;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(56,97,251,0.25);
+        }
+
+        .top-bar button.secondary {
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-card);
+            box-shadow: none;
+        }
+
+        .top-bar button:active {
+            transform: translateY(1px);
+        }
+
+        #auto-refresh-status {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .countdown-display {
+            font-weight: 600;
+            color: var(--accent-strong);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-card);
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(56,97,251,0.25);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-size: 0.75rem;
+        }
+
+        .filter-group label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-card);
+            background: var(--bg-card);
+            color: var(--text-muted);
+        }
+
+        .filter-group input[type="radio"] {
+            accent-color: var(--accent);
+        }
+
+        .filter-group label.active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+            font-weight: 600;
+        }
+
+        #card-container {
+            margin-top: 6px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-card);
+            margin-bottom: 10px;
+            padding: 10px;
+            box-shadow: var(--shadow-soft);
+            position: relative;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .card-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ticker {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .token-name {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            border: 1px solid rgba(56,97,251,0.3);
+            color: var(--accent-strong);
+            white-space: nowrap;
+        }
+
+        .price {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: right;
+            cursor: pointer;
+        }
+
+        .price-change {
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 999px;
+            text-align: right;
+            display: inline-block;
+            margin-top: 2px;
+            cursor: pointer;
+        }
+
+        .positive {
+            color: var(--positive);
+        }
+
+        .negative {
+            color: var(--negative);
+        }
+
+        .neutral {
+            color: var(--neutral);
+        }
+
+        .price-change.positive {
+            background: rgba(22,163,74,0.08);
+        }
+
+        .price-change.negative {
+            background: rgba(220,38,38,0.08);
+        }
+
+        .price-change.neutral {
+            background: rgba(245,158,11,0.08);
+        }
+
+        .card-main-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 6px;
+            gap: 8px;
+        }
+
+        .main-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.78rem;
+            width: 60%;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .metric-row.metric-clickable {
+            cursor: pointer;
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+        }
+
+        .metric-value {
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .rsi-high { color: var(--negative); font-weight: 600; }
+        .rsi-low { color: var(--positive); font-weight: 600; }
+
+        .score-badge {
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: #ffffff;
+        }
+        .score-high { background: var(--score-high); }
+        .score-mid  { background: var(--score-mid); }
+        .score-low  { background: var(--score-low); }
+
+        .sparkline-wrapper {
+            width: 40%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas.sparkline {
+            width: 100%;
+            height: 40px;
+        }
+
+        .card-toggle {
+            font-size: 0.72rem;
+            color: var(--accent-strong);
+            cursor: pointer;
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--border-soft);
+            text-align: center;
+        }
+
+        .card-details {
+            margin-top: 8px;
+            display: none;
+        }
+
+        .card.expanded .card-details {
+            display: block;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            font-size: 0.75rem;
+        }
+
+        .detail-item {
+            padding: 6px;
+            border-radius: 8px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-soft);
+            cursor: pointer;
+        }
+
+        .detail-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .detail-value {
+            font-weight: 500;
+        }
+
+        .detail-hint {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .wyckoff-tag {
+            margin-top: 8px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .wyckoff-tag strong {
+            color: var(--text-main);
+        }
+
+        .tradingview-container {
+            margin-top: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-soft);
+            background: #ffffff;
+            height: 240px;
+        }
+
+        .ranking-dashboard {
+            margin-top: 14px;
+            padding: 10px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            box-shadow: var(--shadow-soft);
+            font-size: 0.75rem;
+        }
+
+        .ranking-dashboard h3 {
+            margin: 0 0 4px;
+            font-size: 0.85rem;
+        }
+
+        .ranking-filters {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .ranking-columns {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .ranking-card {
+            padding: 6px;
+            border-radius: 8px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-soft);
+        }
+
+        .ranking-card h4 {
+            margin: 0 0 4px;
+            font-size: 0.78rem;
+            color: var(--text-main);
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+
+        .ranking-item span:last-child {
+            font-weight: 600;
+        }
+
+        .alert-trade-section {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 8px;
+            background: var(--bg-card-alt);
+            border: 1px dashed var(--border-soft);
+        }
+
+        .alert-trade-section h4 {
+            margin: 0 0 6px;
+            font-size: 0.8rem;
+            color: var(--accent-strong);
+        }
+
+        .trade-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .trade-buttons button {
+            flex-grow: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .trade-buttons button:active {
+            transform: scale(0.98);
+        }
+
+        .trade-buttons .btn-buy {
+            background-color: var(--positive);
+            color: #ffffff;
+        }
+
+        .trade-buttons .btn-sell {
+            background-color: var(--negative);
+            color: #ffffff;
+        }
+
+        .trade-form input, .trade-form select {
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-card);
+            margin-bottom: 6px;
+            font-size: 0.75rem;
+        }
+
+        .trade-form button {
+            width: 100%;
+            padding: 6px;
+            border: none;
+            border-radius: 6px;
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .active-alerts-list, .trade-history-list {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            padding-top: 4px;
+            border-top: 1px dotted var(--border-soft);
+        }
+
+        .history-item, .alert-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0;
+            border-bottom: 1px dotted rgba(107, 114, 128, 0.2);
+        }
+
+        .history-item:last-child, .alert-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item span:first-child, .alert-item span:first-child {
+            flex-grow: 1;
+            font-weight: 500;
+        }
+
+        .history-item .val-positive { color: var(--positive); font-weight: 700; }
+        .history-item .val-negative { color: var(--negative); font-weight: 700; }
+
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: var(--negative);
+            font-size: 0.65rem;
+            cursor: pointer;
+            padding: 2px 4px;
+            margin-left: 5px;
+            opacity: 0.7;
+        }
+        .remove-btn:hover { opacity: 1; }
+
+        #toast-container {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            max-width: 90%;
+        }
+
+        .toast {
+            background-color: #111827;
+            color: #f9fafb;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-top: 6px;
+            box-shadow: 0 8px 24px rgba(15,23,42,0.4);
+            border: 1px solid #1f2937;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            font-size: 0.75rem;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .metric-tooltip-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.35);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1100;
+        }
+
+        .metric-tooltip-overlay.active {
+            display: flex;
+        }
+
+        .metric-tooltip-panel {
+            width: 100%;
+            max-width: 650px;
+            background: #ffffff;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 -10px 30px rgba(15,23,42,0.3);
+            padding: 10px 12px 12px;
+            max-height: 55vh;
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.18s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .metric-tooltip-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .metric-tooltip-title {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .metric-tooltip-close {
+            border: none;
+            border-radius: 999px;
+            padding: 5px 10px;
+            background: var(--bg-card-alt);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .metric-tooltip-body {
+            font-size: 0.78rem;
+            color: var(--text-main);
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .metric-tooltip-body strong {
+            color: var(--accent-strong);
+        }
+
+        /* Novo estilo para a dashboard de destaques */
+        #dashboard-highlights {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            box-shadow: var(--shadow-soft);
+        }
+
+        #dashboard-highlights h3 {
+            margin: 0 0 8px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 4px;
+        }
+
+        .highlight-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .highlight-card {
+            font-size: 0.75rem;
+            padding: 6px;
+            border-radius: 8px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-soft);
+        }
+
+        .highlight-card h4 {
+            margin: 0 0 4px;
+            font-size: 0.78rem;
+            color: var(--accent-strong);
+        }
+
+        .highlight-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .highlight-item span:last-child {
+            font-weight: 600;
+        }
+
+        .highlight-item .positive { color: var(--positive); }
+        .highlight-item .negative { color: var(--negative); }
+
+
+        @media (min-width: 768px) {
+            body {
+                max-width: 650px;
+                margin: 0 auto;
+            }
+            .highlight-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Relatório Dinâmico – Wyckoff/Fibonacci</h1>
+    <div class="subtitle">
+        Leitura rápida em estilo CoinMarketCap, com foco em assimetria, contexto Wyckoff e referências de Fibonacci.
+    </div>
+
+    <div class="disclaimer">
+        <p style="margin:0 0 4px;">
+            Este painel é **exclusivamente educacional** e **não é uma corretora real**. Os registros de compra/venda são **SIMULADOS** e armazenados localmente para estudo de **Wyckoff 2.0** e zonas de assimetria.
+            Não constitui, em hipótese alguma, recomendação de compra ou venda de ativos.
+        </p>
+        <p id="last-update" style="font-size:0.74rem; margin:0; color:var(--text-muted);">
+            Última atualização: carregando...
+        </p>
+    </div>
+
+    <div class="top-bar">
+        <div style="display:flex; gap:6px;">
+            <button id="refresh-button">Atualizar agora</button>
+        </div>
+        <div id="auto-refresh-status">
+            Atualização automática em: <span id="countdown" class="countdown-display">--</span>
+        </div>
+    </div>
+
+    <div id="dashboard-highlights">
+        <h3>🏆 Destaques de Mercado (Top 10 - 24h e Assimetria)</h3>
+        <div class="highlight-grid" id="highlight-content">
+            </div>
+    </div>
+    <input type="text" id="search-input" class="search-input"
+           placeholder="Buscar por ticker ou nome (ex: BTC, Kaspa, Pendle)...">
+
+    <div class="filter-group" id="wyckoff-filter-group">
+        <label class="active">
+            <input type="radio" name="wyckoff-filter" value="all" checked>
+            Todas as fases
+        </label>
+        <label>
+            <input type="radio" name="wyckoff-filter" value="acc">
+            Fases de compra (Acum.)
+        </label>
+        <label>
+            <input type="radio" name="wyckoff-filter" value="dist">
+            Fases de venda (Dist.)
+        </label>
+        <label>
+            <input type="radio" name="wyckoff-filter" value="neutro">
+            Fases neutras/laterais
+        </label>
+    </div>
+
+    <div id="card-container"></div>
+
+    <div id="ranking-dashboard" class="ranking-dashboard">
+        <h3>Dashboard de oportunidades (visão geral)</h3>
+        <div class="ranking-filters">
+            Toque em qualquer linha do ranking para abrir o card correspondente e ver os detalhes Wyckoff/Fibonacci.
+        </div>
+
+        <div class="filter-group" id="dashboard-filter-group" style="margin-top:6px;">
+            <label class="active">
+                <input type="radio" name="dashboard-filter" value="geral" checked>
+                Ranking geral
+            </label>
+            <label>
+                <input type="radio" name="dashboard-filter" value="compra">
+                Foco em compras
+            </label>
+            <label>
+                <input type="radio" name="dashboard-filter" value="venda">
+                Foco em vendas
+            </label>
+        </div>
+
+        <div id="ranking-content"></div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <div id="metric-tooltip-overlay" class="metric-tooltip-overlay">
+        <div class="metric-tooltip-panel">
+            <div class="metric-tooltip-header">
+                <div id="metric-tooltip-title" class="metric-tooltip-title">Métrica</div>
+                <button id="metric-tooltip-close" class="metric-tooltip-close">Fechar</button>
+            </div>
+            <div id="metric-tooltip-body" class="metric-tooltip-body"></div>
+        </div>
+    </div>
+
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+        const CARD_CONTAINER = document.getElementById('card-container');
+        const RANKING_CONTAINER = document.getElementById('ranking-content');
+        const HIGHLIGHT_CONTAINER = document.getElementById('highlight-content');
+
+        const API_BASE = 'https://api.coingecko.com/api/v3';
+        const MARKETS_ENDPOINT = '/coins/markets';
+        const REFRESH_INTERVAL_MS = 30000;
+
+        let allCryptoData = [];
+        let refreshTimer = null;
+        let countdownTimer = null;
+        let countdownSeconds = REFRESH_INTERVAL_MS / 1000;
+        let activeAlerts = {};
+        let tradeHistory = {};
+        let currentWyckoffFilter = 'all';
+        let currentDashboardFilter = 'geral';
+        let currentSearchTerm = '';
+
+        // NOVO TOKENS_CONFIG com os tokens solicitados
+        const TOKENS_CONFIG = [
+            // Tokens Originais
+            { ticker: 'AAVE',   name: 'Aave',              id: 'aave' },
+            { ticker: 'AERO',   name: 'Aerodrome Finance', id: 'aerodrome-finance' },
+            { ticker: 'AR',     name: 'Arweave',           id: 'arweave' },
+            { ticker: 'ARB',    name: 'Arbitrum',          id: 'arbitrum' },
+            { ticker: 'ATH',    name: 'Aethir',            id: 'aethir' },
+            { ticker: 'ATOM',   name: 'Cosmos Hub',        id: 'cosmos' },
+            { ticker: 'AVAX',   name: 'Avalanche',         id: 'avalanche-2' },
+            { ticker: 'BTC',    name: 'Bitcoin',           id: 'bitcoin' },
+            { ticker: 'CPOOL',  name: 'Clearpool',         id: 'clearpool' },
+            { ticker: 'CFG',    name: 'Centrifuge',        id: 'centrifuge' },
+            { ticker: 'DOT',    name: 'Polkadot',          id: 'polkadot' },
+            { ticker: 'ETH',    name: 'Ethereum',          id: 'ethereum' },
+            { ticker: 'ETHFI',  name: 'ether.fi',          id: 'ether-fi' },
+            { ticker: 'EPIC',   name: 'Epic Chain',        id: 'epic-chain' },
+            { ticker: 'GRIFFAIN', name: 'Griffain',        id: 'griffain' },
+            { ticker: 'IMX',    name: 'Immutable',         id: 'immutable-x' },
+            { ticker: 'IO',     name: 'io.net',            id: 'io-net' },
+            { ticker: 'JUP',    name: 'Jupiter',           id: 'jupiter-exchange-solana' },
+            { ticker: 'KAS',    name: 'Kaspa',             id: 'kaspa' },
+            { ticker: 'LTC',    name: 'Litecoin',          id: 'litecoin' },
+            { ticker: 'LDO',    name: 'Lido DAO',          id: 'lido-dao' },
+            { ticker: 'METIS',  name: 'Metis',             id: 'metis-token' },
+            { ticker: 'MORPHO', name: 'Morpho',            id: 'morpho' },
+            { ticker: 'NEAR',   name: 'NEAR',              id: 'near' },
+            { ticker: 'ONDO',   name: 'Ondo',              id: 'ondo-finance' },
+            { ticker: 'PENDLE', name: 'Pendle',            id: 'pendle' },
+            { ticker: 'POL',    name: 'Polygon',           id: 'polygon-ecosystem-token' },
+            { ticker: 'PYTH',   name: 'Pyth Network',      id: 'pyth-network' },
+            { ticker: 'QNT',    name: 'Quant',             id: 'quant-network' },
+            { ticker: 'QUBIC',  name: 'Qubic',             id: 'qubic-network' },
+            { ticker: 'RENDER', name: 'Render',            id: 'render-token' },
+            { ticker: 'RIO',    name: 'Realio Network',    id: 'realio-network' },
+            { ticker: 'RSR',    name: 'Reserve Rights',    id: 'reserve-rights-token' },
+            { ticker: 'SEI',    name: 'Sei Network',       id: 'sei-network' },
+            { ticker: 'SNX',    name: 'Synthetix',         id: 'synthetix-network-token' },
+            { ticker: 'SPELL',  name: 'Spell',             id: 'spell-token' },
+            { ticker: 'STX',    name: 'Stacks',            id: 'blockstack' },
+            { ticker: 'SUI',    name: 'Sui',               id: 'sui' },
+            { ticker: 'SYRUP',  name: 'Maple Finance',     id: 'maple' },
+            { ticker: 'TAI',    name: 'Tars Protocol',     id: 'tars-protocol' },
+            { ticker: 'TRU',    name: 'TrueFi',            id: 'truefi-token' },
+            { ticker: 'VIRTUAL', name: 'Virtuals Protocol', id: 'virtual-protocol' },
+            { ticker: 'VIRTUALS', name: 'Virtuals Protocol', id: 'virtual-protocol' },
+            { ticker: 'ASTER',  name: 'Astar',             id: 'astar' },
+            { ticker: 'XDC',    name: 'XDC Network',       id: 'xdce-crowd-sale' },
+            { ticker: 'XTZ',    name: 'Tezos',             id: 'tezos' },
+
+            // Novos Tokens Solicitados
+            { ticker: 'FET',    name: 'Artificial Superintelligence Alliance', id: 'artificial-superintelligence-alliance' },
+            { ticker: 'BNB',    name: 'BNB',               id: 'binancecoin' },
+            { ticker: 'XMR',    name: 'Monero',            id: 'monero' },
+            { ticker: 'XLM',    name: 'Stellar',           id: 'stellar' },
+            { ticker: 'HBAR',   name: 'Hedera',            id: 'hedera-hashgraph' },
+            { ticker: 'UNI',    name: 'Uniswap',           id: 'uniswap' },
+            { ticker: 'MNT',    name: 'Mantle',            id: 'mantle' },
+            { ticker: 'TAO',    name: 'Bittensor',         id: 'bittensor' },
+            { ticker: 'ICP',    name: 'Internet Computer', id: 'internet-computer' },
+            { ticker: 'FIL',    name: 'Filecoin',          id: 'filecoin' },
+            { ticker: 'GRT',    name: 'The Graph',         id: 'the-graph' },
+            { ticker: 'APT',    name: 'Aptos',             id: 'aptos' },
+            { ticker: 'ENA',    name: 'Ethena',            id: 'ethena' },
+            { ticker: 'ALGO',   name: 'Algorand',          id: 'algorand' },
+            { ticker: 'PUMP',   name: 'Pump.fun',          id: 'pump-fun-solana' }, // Usando ID específico do CG
+            { ticker: 'DASH',   name: 'Dash',              id: 'dash' },
+            { ticker: 'STRK',   name: 'Starknet',          id: 'starknet' },
+            { ticker: 'TIA',    name: 'Celestia',          id: 'celestia' },
+            { ticker: 'KSM',    name: 'Kusama',            id: 'kusama' },
+            { ticker: 'INJ',    name: 'Injective',         id: 'injective-protocol' },
+            { ticker: 'MYX',    name: 'MYX Finance',       id: 'myx-finance' },
+            { ticker: 'SAND',   name: 'The Sandbox',       id: 'the-sandbox' },
+            { ticker: 'HNT',    name: 'Helium',            id: 'helium' },
+            { ticker: 'ZK',     name: 'ZKsync',            id: 'zksync' }, // ID baseado em tokens lançados
+            { ticker: 'ZRO',    name: 'LayerZero',         id: 'layerzero' }, // ID baseado em tokens lançados
+            { ticker: 'DIA',    name: 'Dia',               id: 'dia-data' },
+            { ticker: 'KMNO',   name: 'Kamino',            id: 'kamino-finance' },
+            { ticker: 'AKT',    name: 'Akash Network',     id: 'akash-network' },
+            { ticker: 'PLUME',  name: 'Plume',             id: 'plume-network' },
+            { ticker: 'AVNT',   name: 'Avantis',           id: 'avantis-protocol' },
+            { ticker: 'KTA',    name: 'Keeta',             id: 'keeta-protocol' },
+            { ticker: 'COOKIE', name: 'Cookie DAO',        id: 'cookie-dao' }
+        ];
+
+        // NOVO STATIC_WYCKOFF_CONTEXT com os tokens solicitados
+        const STATIC_WYCKOFF_CONTEXT = {
+            'BTC': 'Macro em fase avançada de distribuição (UTAD/Clímax), com maior probabilidade de correções intermediárias antes de novas expansões.',
+            'ETH': 'Estrutura de re-acumulação acima de suportes relevantes, sugerindo continuidade de tendência em fases de markup.',
+            'KAS': 'Ativo em franca expansão, com comportamento típico de Fase D/E de acumulação avançada – porém ainda sujeito a pullbacks agressivos.',
+            'IMX': 'Infraestrutura para games/rollups, com forte narrativa. Estrutura recente sugere recuo técnico em direção a zonas de re-acumulação.',
+            'PENDLE': 'Markup estendido, sinais de realização institucional. Pode entrar em redistribuição se perder suportes intermediários.',
+            'CFG': 'Construindo fundo amplo em contexto de menor liquidez, lembrando fases C/B de acumulação, mas com risco acentuado.',
+            'RIO': 'Baixa liquidez, estrutura mais próxima de reacumulação especulativa do que de acumulação institucional clássica.',
+            'VIRTUAL': 'Ativo jovem, altamente volátil, alternando mini-fases de distribuição e reacumulação em prazos curtos.',
+            'GRIFFAIN': 'Assimetria extrema, dependente de fluxo especulativo. Estrutura sujeita a manipulações típicas de micro-Wyckoff.',
+            // Novos contextos
+            'FET': 'Narrativa de IA forte. Estrutura de markup estendido, buscar por sinais de distribuição ou testes de suporte maiores.',
+            'BNB': 'Ativo de exchange, tende a acompanhar o BTC. Estrutura de distribuição/re-acumulação lateral em área de topo.',
+            'XMR': 'Privacidade forte. Acumulação lateral prolongada, indicando potencial de rompimento após fase B.',
+            'XLM': 'Sentimento de mercado neutro. Estrutura de acumulação em fundo, com baixo volume, indicando necessidade de Catalisador (spring).',
+            'HBAR': 'Foco institucional. Acumulação em fases iniciais, buscando liquidez abaixo de regiões de suporte.',
+            'UNI': 'Líder DeFi. Estrutura de markup, com possível reacumulação intermediária após fortes altas.',
+            'MNT': 'Ativo de ecossistema. Estrutura de acumulação com potencial de rompimento após testes de demanda.',
+            'TAO': 'Altamente especulativo. Ciclo Wyckoff acelerado, requer análise de volume para identificar clímax de compra.',
+            'ICP': 'Reversão de tendência recente. Estrutura de reacumulação, testando suportes para consolidar o movimento de alta.',
+            'FIL': 'Armazenamento descentralizado. Construindo fundo após forte queda. Fase B/C de acumulação.',
+            'GRT': 'Infraestrutura de dados. Markup ativo, mas em zona de resistência, atenção a falhas de continuidade (SOT).',
+            'APT': 'Ativo Layer 1. Ciclo de acumulação em andamento, próximo a região de valor, busca por spring.',
+            'ENA': 'Stablecoin sintética. Ativo jovem, alta volatilidade. Estrutura sugere mini-distribuição no curto prazo.',
+            'ALGO': 'Layer 1. Acumulação prolongada com compressão de volatilidade, sinalizando possível rompimento forte.',
+            'PUMP': 'Altamente memético/volátil. Extrema assimetria. Micro-Wyckoff em ciclos muito rápidos.',
+            'DASH': 'Pagamentos. Acumulação em fundo, com baixa atração de volume, aguardando fase C.',
+            'STRK': 'Solução Layer 2. Acumulação pós-lançamento. Testando demanda em níveis baixos.',
+            'TIA': 'Modularidade. Ativo em markup, com realização em andamento. Busca por suporte para nova perna.',
+            'KSM': 'Ecossistema Polkadot. Acumulação em fase B, buscando liquidez para iniciar movimento de alta.',
+            'INJ': 'DeFi de alta performance. Forte tendência de alta, mas com realização. Procura por reacumulação intermediária.',
+            'MYX': 'Decentralized Exchange. Ativo novo. Fases iniciais de acumulação ou testes de demanda.',
+            'SAND': 'Metaverso. Acumulação ampla, com potencial de rompimento após testes de demanda.',
+            'HNT': 'DePIN. Markup estendido. Fases de distribuição/realização em andamento.',
+            'ZK': 'Zero-Knowledge. Novo ativo. Estrutura de acumulação pós-lançamento.',
+            'ZRO': 'LayerZero. Novo ativo. Estrutura volátil, testes iniciais de oferta e demanda.',
+            'DIA': 'Oráculos. Acumulação em fundo, compressão de volatilidade.',
+            'KMNO': 'Protocolo DeFi. Ativo novo. Testes iniciais de demanda.',
+            'AKT': 'DePIN/Nuvem. Markup forte, buscando resistência em zonas de distribuição.',
+            'PLUME': 'RWA/Layer 2. Ativo novo. Acumulação em andamento, com pouco histórico.',
+            'AVNT': 'Derivativos. Ativo novo. Testes iniciais de oferta e demanda.',
+            'KTA': 'Gaming. Ativo novo. Alta volatilidade.',
+            'COOKIE': 'Web3 Marketing. Ativo novo. Fases iniciais de teste.'
+        };
+
+        // --- FUNÇÕES DE CÁLCULO E FORMATAÇÃO (Mantidas) ---
+
+        function calculateRSIHeuristic(change24h, change7d) {
+            if (isNaN(change24h) || isNaN(change7d)) {
+                return { text: 'N/D', class: '', value: 50 };
+            }
+            let rsi = 50 + (change24h * 1.5) + (change7d * 0.2);
+            rsi = Math.min(100, Math.max(0, rsi));
+            let className = '';
+            if (rsi >= 70) className = 'rsi-high';
+            else if (rsi <= 30) className = 'rsi-low';
+            return { text: rsi.toFixed(0), class: className, value: rsi };
+        }
+
+        function determineWyckoffDynamic(change7d, change30d, marketCap, rsiValue) {
+            if (isNaN(change7d) || isNaN(change30d) || isNaN(marketCap) || isNaN(rsiValue)) {
+                return { text: 'Fase indefinida', class: '', phase: 'neutro' };
+            }
+            const marketCapThreshold = 500000000;
+            const accThreshold = (marketCap < marketCapThreshold) ? 10 : 5;
+            const distThreshold = (marketCap < marketCapThreshold) ? -10 : -5;
+
+            if (rsiValue <= 35 && change30d < -20) {
+                return { text: 'Fase C (Spring/Testes de fundo)', class: '', phase: 'acc' };
+            }
+            if (rsiValue >= 70 && change30d > 25) {
+                return { text: 'Fase E (Clímax/Distribuição final)', class: '', phase: 'dist' };
+            }
+            if (change7d < distThreshold && change30d < -15) {
+                return { text: 'Fase D/E (Distribuição)', class: '', phase: 'dist' };
+            }
+            if (change7d > accThreshold && change30d > 10) {
+                return { text: 'Fase D (Markup/Acumulação tardia)', class: '', phase: 'acc' };
+            }
+            return { text: 'Fase B (Lateralização/Neutro)', class: '', phase: 'neutro' };
+        }
+
+        function calculateSOTSignal(change1h, change24h, change7d) {
+            if (isNaN(change1h) || isNaN(change24h) || isNaN(change7d)) {
+                return { text: 'N/D', detail: 'Sem dados suficientes para avaliar a falha estrutural (SOT).' };
+            }
+            let signalText = 'Estrutura neutra';
+            let detail = 'Sem indicação clara de falha estrutural na continuidade de alta ou de baixa.';
+
+            if (change7d > 10 && change24h < 0 && change1h < 0) {
+                signalText = 'SOT de venda (falha de alta)';
+                detail = 'Após forte alta em 7 dias, o ativo perde força em 24h e 1h, sugerindo falha na continuidade da tendência de alta.';
+            } else if (change7d < -10 && change24h > 0 && change1h > 0) {
+                signalText = 'SOT de compra (falha de baixa)';
+                detail = 'Após forte queda em 7 dias, o ativo reage positivamente em 24h e 1h, sugerindo falha na continuidade da tendência de baixa.';
+            } else if (change24h > 4 && change1h < 0) {
+                signalText = 'Exaustão intradiária de alta';
+                detail = 'Movimento forte de alta em 24h, mas com fraqueza na última hora, sugerindo exaustão local dos compradores.';
+            } else if (change24h < -4 && change1h > 0) {
+                signalText = 'Exaustão intradiária de baixa';
+                detail = 'Queda acentuada em 24h, acompanhada de recuperação na última hora, sugerindo entrada de demanda oportunista.';
+            }
+            return { text: signalText, detail };
+        }
+
+        function calculateERScore(change24h, change7d, marketCap) {
+            if (isNaN(change24h) || isNaN(change7d) || isNaN(marketCap)) return 50;
+            const momentumDeviation = change24h - (change7d / 7);
+            let erScore = 50;
+
+            if (Math.abs(momentumDeviation) > 5) erScore += 20;
+            if (Math.abs(momentumDeviation) < 1 && Math.abs(change7d) > 5) erScore -= 10;
+            if (Math.abs(change7d) > 10 && Math.abs(change24h) < 1) erScore = 20;
+
+            return Math.min(100, Math.max(0, erScore));
+        }
+
+        function calculateAttractionScore(athDropPct, rsiValue, wyckoffPhase, erScore) {
+            if (athDropPct === null || isNaN(rsiValue)) return null;
+            let score = 0;
+
+            if (athDropPct <= -70) score += 40;
+            else if (athDropPct <= -50) score += 30;
+            else if (athDropPct <= -30) score += 20;
+            else if (athDropPct <= -15) score += 10;
+
+            if (rsiValue <= 25) score += 30;
+            else if (rsiValue <= 35) score += 20;
+            else if (rsiValue <= 45) score += 10;
+            else if (rsiValue <= 60) score += 5;
+
+            if (wyckoffPhase === 'acc') score += 20;
+            else if (wyckoffPhase === 'neutro') score += 5;
+            else if (wyckoffPhase === 'dist') score -= 20;
+
+            if (!isNaN(erScore)) {
+                if (erScore <= 30) score += 10;
+                else if (erScore >= 70) score -= 10;
+            }
+
+            return Math.min(100, Math.max(0, score));
+        }
+
+        function generateDynamicWyckoffSignal(item) {
+            const change7d = item.price_change_percentage_7d_in_currency;
+            const change30d = item.price_change_percentage_30d_in_currency;
+            const marketCap = item.market_cap;
+
+            const rsiHeuristic = calculateRSIHeuristic(
+                item.price_change_percentage_24h_in_currency,
+                change7d
+            );
+            const rsiValue = parseFloat(rsiHeuristic.text === 'N/D' ? '50' : rsiHeuristic.text);
+            const wyckoffDynamic = determineWyckoffDynamic(change7d, change30d, marketCap, rsiValue);
+
+            return {
+                text: wyckoffDynamic.text,
+                class: wyckoffDynamic.class,
+                phase: wyckoffDynamic.phase,
+                rsiHeuristic
+            };
+        }
+
+        function calculateReversalAlert(item) {
+            const c7d = item.price_change_percentage_7d_in_currency;
+            const c30d = item.price_change_percentage_30d_in_currency;
+
+            if (c7d === null || c30d === null || isNaN(c7d) || isNaN(c30d)) {
+                return { text: 'Sem dados suficientes para reversão em 30 dias.' };
+            }
+            if (c30d < -35 && c7d > 5) {
+                return { text: 'Reversão de alta em construção (short covering/short squeeze possível).' };
+            }
+            if (c30d > 40 && c7d < -5) {
+                return { text: 'Reversão de baixa após clímax de alta (distribuição em andamento).' };
+            }
+            if (c30d < -20) {
+                return { text: 'Pressão vendedora dominante em 30 dias. Atenção a sinais de exaustão para estudar compras.' };
+            }
+            if (c30d > 25) {
+                return { text: 'Pressão compradora dominante em 30 dias. Atenção a sinais de distribuição para estudar realizações.' };
+            }
+            return { text: 'Estrutura ainda neutra para reversões em 30 dias.' };
+        }
+
+        function calculateFibTargets(currentPrice) {
+            if (!currentPrice || isNaN(currentPrice))
+                return { buy: null, sell: null, stopLoss: null, causaEfeitoTP: null };
+
+            const buy = currentPrice * (1 - 0.236);
+            const sell = currentPrice * (1 + 0.382);
+            const stopLoss = currentPrice * (1 - 0.05);
+            const causaEfeitoTP = currentPrice * 1.5;
+            return { buy, sell, stopLoss, causaEfeitoTP };
+        }
+
+        function estimateFutureRange(currentPrice, change7d, change30d) {
+            if (!currentPrice || isNaN(currentPrice)) {
+                return {
+                    weekLow: null, weekHigh: null,
+                    twoWeeksLow: null, twoWeeksHigh: null,
+                    monthLow: null, monthHigh: null
+                };
+            }
+            const vol7 = Math.abs(change7d || 0) / 100;
+            const vol30 = Math.abs(change30d || 0) / 100;
+
+            const weekLow = currentPrice * (1 - (vol7 || 0.08));
+            const weekHigh = currentPrice * (1 + (vol7 || 0.08));
+
+            const twoWeeksLow = currentPrice * (1 - (vol7 * 1.4 || 0.12));
+            const twoWeeksHigh = currentPrice * (1 + (vol7 * 1.4 || 0.12));
+
+            const monthLow = currentPrice * (1 - (vol30 || 0.18));
+            const monthHigh = currentPrice * (1 + (vol30 || 0.18));
+
+            return { weekLow, weekHigh, twoWeeksLow, twoWeeksHigh, monthLow, monthHigh };
+        }
+
+        function formatPrice(value) {
+            if (value === null || value === undefined || isNaN(value)) return 'N/D';
+            if (value >= 1) return '$ ' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (value >= 0.01) return '$ ' + value.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+            return '$ ' + value.toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 });
+        }
+
+        function formatPercent(value) {
+            if (value === null || value === undefined || isNaN(value)) return 'N/D';
+            const sign = value > 0 ? '+' : '';
+            return sign + value.toFixed(2) + '%';
+        }
+
+        function formatDollarValue(value) {
+            if (value === null || value === undefined || isNaN(value)) return 'N/D';
+            if (value >= 1e9) return '$ ' + (value / 1e9).toFixed(2) + 'B';
+            if (value >= 1e6) return '$ ' + (value / 1e6).toFixed(2) + 'M';
+            return '$ ' + value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+        }
+
+        // FUNÇÃO DE SÍMBOLO DO TRADINGVIEW ATUALIZADA
+        function getTradingViewSymbol(ticker) {
+            const baseTicker = ticker.toUpperCase();
+            const preferredExchanges = {
+                'BTC': 'BINANCE', 'ETH': 'BINANCE', 'KAS': 'MEXC', 'IMX': 'BINANCE', 'PENDLE': 'BINANCE',
+                'SEI': 'BINANCE', 'SUI': 'BINANCE', 'STX': 'BINANCE', 'NEAR': 'BINANCE', 'RENDER': 'BINANCE',
+                'ETHFI': 'BINANCE', 'VIRTUAL': 'GATEIO', 'TRU': 'BINANCE', 'CPOOL': 'KUCOIN', 'RIO': 'KUCOIN',
+                'CFG': 'GATEIO', 'TAI': 'GATEIO', 'GRIFFAIN': 'MEXC', 'AAVE': 'BINANCE', 'ATOM': 'BINANCE',
+                'AVAX': 'BINANCE', 'LTC': 'BINANCE', 'LDO': 'BINANCE', 'ONDO': 'BINANCE', 'PYTH': 'BINANCE',
+                'SNX': 'BINANCE', 'QNT': 'BINANCE', 'RSR': 'BINANCE', 'QUBIC': 'MEXC', 'EPIC': 'MEXC',
+                'POL': 'BINANCE', 'XDC': 'KUCOIN', 'METIS': 'BINANCE', 'IO': 'BINANCE', 'JUP': 'BINANCE',
+                'MORPHO': 'BINANCE', 'ASTER': 'GATEIO', 'SYRUP': 'BINANCE', 'XTZ': 'BINANCE',
+                // Novos tokens
+                'FET': 'BINANCE', 'BNB': 'BINANCE', 'XMR': 'BINANCE', 'XLM': 'BINANCE', 'HBAR': 'BINANCE',
+                'UNI': 'BINANCE', 'MNT': 'BINANCE', 'TAO': 'BINANCE', 'ICP': 'BINANCE', 'FIL': 'BINANCE',
+                'GRT': 'BINANCE', 'APT': 'BINANCE', 'ENA': 'BINANCE', 'ALGO': 'BINANCE', 'PUMP': 'GATEIO',
+                'DASH': 'BINANCE', 'STRK': 'BINANCE', 'TIA': 'BINANCE', 'KSM': 'BINANCE', 'INJ': 'BINANCE',
+                'MYX': 'GATEIO', 'SAND': 'BINANCE', 'HNT': 'BINANCE', 'ZK': 'BINANCE', 'ZRO': 'BINANCE',
+                'DIA': 'BINANCE', 'KMNO': 'BYBIT', 'AKT': 'KUCOIN', 'PLUME': 'GATEIO', 'AVNT': 'GATEIO',
+                'KTA': 'MEXC', 'COOKIE': 'GATEIO'
+            };
+            const exchange = preferredExchanges[baseTicker] || 'BINANCE';
+            return `${exchange}:${baseTicker}USDT`;
+        }
+
+        function showToast(message, duration = 3000) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.add('show'));
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 200);
+            }, duration);
+        }
+
+        const tooltipOverlay = document.getElementById('metric-tooltip-overlay');
+        const tooltipTitle = document.getElementById('metric-tooltip-title');
+        const tooltipBody = document.getElementById('metric-tooltip-body');
+        const tooltipCloseBtn = document.getElementById('metric-tooltip-close');
+
+        function openMetricTooltip(title, bodyText) {
+            tooltipTitle.textContent = title;
+            tooltipBody.textContent = bodyText;
+            tooltipOverlay.classList.add('active');
+        }
+
+        function closeMetricTooltip() {
+            tooltipOverlay.classList.remove('active');
+        }
+
+        tooltipCloseBtn.addEventListener('click', closeMetricTooltip);
+        tooltipOverlay.addEventListener('click', (e) => {
+            if (e.target === tooltipOverlay) closeMetricTooltip();
+        });
+
+        // --- FUNÇÕES DE ARMAZENAMENTO E GESTÃO DE DADOS (Alertas e Trades) ---
+
+        function loadDataFromStorage() {
+            const storedAlerts = localStorage.getItem('wyckoff_alerts_v3');
+            const storedTrades = localStorage.getItem('wyckoff_trades_v1');
+            try {
+                activeAlerts = storedAlerts ? JSON.parse(storedAlerts) : {};
+                tradeHistory = storedTrades ? JSON.parse(storedTrades) : {};
+            } catch {
+                activeAlerts = {};
+                tradeHistory = {};
+            }
+        }
+
+        function saveAlertsToStorage() {
+            localStorage.setItem('wyckoff_alerts_v3', JSON.stringify(activeAlerts));
+        }
+
+        function saveTradesToStorage() {
+            localStorage.setItem('wyckoff_trades_v1', JSON.stringify(tradeHistory));
+        }
+
+        // Alerta
+        function addAlert(ticker, type, price) {
+            const id = Date.now().toString();
+            if (!activeAlerts[ticker]) activeAlerts[ticker] = {};
+            activeAlerts[ticker][id] = {
+                id,
+                ticker: ticker.toUpperCase(),
+                type,
+                price: parseFloat(price),
+                triggered: false,
+                date: new Date().toISOString()
+            };
+            saveAlertsToStorage();
+            renderCardAlerts(ticker);
+            showToast('Alerta salvo para ' + ticker.toUpperCase() + '.', 2200);
+        }
+
+        function removeAlert(ticker, id) {
+            if (activeAlerts[ticker] && activeAlerts[ticker][id]) {
+                delete activeAlerts[ticker][id];
+                if (Object.keys(activeAlerts[ticker]).length === 0) {
+                    delete activeAlerts[ticker];
+                }
+                saveAlertsToStorage();
+                renderCardAlerts(ticker);
+                showToast('Alerta removido para ' + ticker.toUpperCase() + '.', 2200);
+            }
+        }
+
+        function checkAlerts(data) {
+            data.forEach(item => {
+                const ticker = item.ticker;
+                const price = item.current_price;
+
+                if (activeAlerts[ticker]) {
+                    Object.keys(activeAlerts[ticker]).forEach(id => {
+                        const alert = activeAlerts[ticker][id];
+                        if (!alert || alert.triggered) return;
+
+                        if (alert.type === 'buy' && price <= alert.price) {
+                            alert.triggered = true;
+                            showToast(`🔔 Alerta de COMPRA: ${alert.ticker} tocou ${formatPrice(price)} (≤ ${formatPrice(alert.price)})`, 5000);
+                        } else if (alert.type === 'sell' && price >= alert.price) {
+                            alert.triggered = true;
+                            showToast(`🔔 Alerta de VENDA: ${alert.ticker} tocou ${formatPrice(price)} (≥ ${formatPrice(alert.price)})`, 5000);
+                        }
+                    });
+                }
+            });
+
+            saveAlertsToStorage();
+        }
+
+        // Histórico de Trades (Simulação)
+        function registerTrade(ticker, type, price, currentPrice) {
+            const id = Date.now().toString();
+            if (!tradeHistory[ticker]) tradeHistory[ticker] = [];
+
+            let profitLossPct = 0;
+            let profitLossPrice = 0;
+            let transactionType = type.toUpperCase();
+
+            // Lógica de fechamento de trade (venda)
+            if (type === 'sell' && tradeHistory[ticker].length > 0) {
+                const lastBuyIndex = tradeHistory[ticker].findIndex(t => t.type === 'BUY' && !t.closed);
+                if (lastBuyIndex !== -1) {
+                    const buyTrade = tradeHistory[ticker][lastBuyIndex];
+                    profitLossPct = ((price - buyTrade.price) / buyTrade.price) * 100;
+                    profitLossPrice = price - buyTrade.price;
+                    buyTrade.closed = true;
+                    buyTrade.sellPrice = price;
+                    buyTrade.sellDate = new Date().toISOString();
+                    buyTrade.profitLossPct = profitLossPct;
+                    buyTrade.profitLossPrice = profitLossPrice;
+                    buyTrade.transactionType = 'CLOSE_SELL';
+                    saveTradesToStorage();
+                    renderCardTrades(ticker);
+                    const action = profitLossPct >= 0 ? 'Lucro' : 'Prejuízo';
+                    showToast(`✅ ${action} de ${formatPercent(profitLossPct)} registrado para ${ticker}`, 4000);
+                    return;
+                }
+            }
+
+            // Registro de nova compra ou venda (abertura de posição)
+            tradeHistory[ticker].push({
+                id,
+                ticker: ticker.toUpperCase(),
+                type: transactionType === 'SELL' ? 'OPEN_SELL' : 'BUY',
+                price: parseFloat(price),
+                date: new Date().toISOString(),
+                currentPrice: currentPrice,
+                closed: false
+            });
+
+            saveTradesToStorage();
+            renderCardTrades(ticker);
+            showToast(`${type === 'buy' ? 'Compra' : 'Venda (short)'} simulada registrada para ${ticker}`, 3000);
+        }
+
+
+        function renderCardAlerts(ticker) {
+            const container = document.querySelector(`.card[data-ticker="${ticker}"] .active-alerts-list`);
+            if (!container) return;
+
+            const alerts = activeAlerts[ticker] ? Object.values(activeAlerts[ticker]) : [];
+            if (alerts.length === 0) {
+                container.innerHTML = '<p style="margin:0; font-size:0.7rem;">Nenhum alerta de preço ativo.</p>';
+                return;
+            }
+
+            let html = '<p style="margin:0 0 4px; font-weight:600; color:var(--text-main);">Alertas ativos:</p>';
+            alerts.forEach(a => {
+                html += `
+                    <div class="alert-item">
+                        <span>
+                            ${a.type === 'buy' ? 'COMPRA' : 'VENDA'} @ ${formatPrice(a.price)}
+                            ${a.triggered ? '<span style="color:#f59e0b;font-weight:600;"> (ATINGIDO)</span>' : ''}
+                        </span>
+                        <button class="remove-btn" onclick="(function(){ removeAlert('${ticker}', '${a.id}'); })()">remover</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderCardTrades(ticker) {
+            const container = document.querySelector(`.card[data-ticker="${ticker}"] .trade-history-list`);
+            const itemData = allCryptoData.find(c => c.ticker === ticker);
+            const currentPrice = itemData ? itemData.current_price : null;
+
+            if (!container) return;
+
+            const trades = tradeHistory[ticker] || [];
+            if (trades.length === 0) {
+                container.innerHTML = '<p style="margin:0; font-size:0.7rem;">Nenhum histórico de trade simulado.</p>';
+                return;
+            }
+
+            let html = '<p style="margin:0 0 4px; font-weight:600; color:var(--text-main);">Histórico de trades (Simulação):</p>';
+            trades.reverse().forEach(t => { // Mostrar mais recente primeiro
+                let pnlDisplay = '';
+                let statusClass = '';
+
+                if (t.closed) {
+                    statusClass = t.profitLossPct >= 0 ? 'val-positive' : 'val-negative';
+                    pnlDisplay = `<span class="${statusClass}"> (${formatPercent(t.profitLossPct)})</span>`;
+                    html += `
+                        <div class="history-item">
+                            <span>
+                                ${t.type === 'BUY' ? 'COMPRA' : t.type} @ ${formatPrice(t.price)}
+                                <br>FECHOU @ ${formatPrice(t.sellPrice)}
+                            </span>
+                            ${pnlDisplay}
+                        </div>
+                    `;
+                } else {
+                    // Posição em aberto
+                    if (t.type === 'BUY' && currentPrice) {
+                        const currentPnlPct = ((currentPrice - t.price) / t.price) * 100;
+                        statusClass = currentPnlPct >= 0 ? 'val-positive' : 'val-negative';
+                        pnlDisplay = `<span class="${statusClass}"> (${formatPercent(currentPnlPct)})</span>`;
+                    }
+                    html += `
+                        <div class="history-item">
+                            <span>${t.type} @ ${formatPrice(t.price)} (em aberto)</span>
+                            ${pnlDisplay}
+                        </div>
+                    `;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+
+        // --- FUNÇÕES DE INTERPRETAÇÃO E TOOLTIP ---
+
+        function getAnalyticalInterpretation(label, value, item) {
+            const ticker = item.ticker;
+            switch (label) {
+                case 'Preço-alvo de compra (Fibonacci)':
+                    return `Zona de preço para estudo de entradas com base em um recuo de 23.6% (aproximado) de Fibonacci: ${formatPrice(value)}. Atua como o primeiro suporte relevante em um pullback saudável, indicando uma região de interesse para compradores.`;
+                case 'Preço-alvo de realização (Fibonacci)':
+                    return `Zona de preço para estudo de realização de lucros, baseada em uma expansão de 38.2% (aproximado) de Fibonacci: ${formatPrice(value)}. Sugere uma área onde a pressão vendedora pode aumentar devido à realização de lucros de traders de curto/médio prazo.`;
+                case 'Stop técnico de proteção (Fibonacci)':
+                    return `Nível de preço sugerido para stop técnico: ${formatPrice(value)}. Se o preço cair abaixo deste ponto, o cenário principal (de alta ou acumulação) pode ser invalidado, indicando a necessidade de reavaliar a posição.`;
+                case 'Alvo de causa x efeito (Wyckoff + Fib)':
+                    return `Projeção de preço de longo prazo, com base na premissa de que a "causa" (acumulação atual) gerará um "efeito" (markup), ampliada por uma meta de 50% de expansão de preço: ${formatPrice(value)}. Este é um alvo teórico para um ciclo completo.`;
+                case 'Desconto atual em relação ao topo histórico (ATH)':
+                    return `O ativo ${ticker} está atualmente com ${value ? value.toFixed(2) + '%' : 'N/D'} de desconto em relação ao seu topo histórico (ATH). Descontos altos (acima de -50%) podem indicar assimetria favorável para longo prazo, se o fundamento do ativo for sólido.`;
+                case 'Capitalização de mercado (liquidez estrutural)':
+                    return `A Capitalização de Mercado de ${ticker} é de ${formatDollarValue(item.market_cap)} e o Volume de 24h é de ${formatDollarValue(item.total_volume)}. A relação entre Cap. de Mercado e Volume (giro) indica a liquidez e o interesse recente no ativo.`;
+                case 'Sinal Wyckoff (dinâmico)':
+                    return `A análise de variação de preço em diferentes períodos sugere que ${ticker} está na fase Wyckoff: **${item.wyckoff_dynamic.text}**. Esta é uma leitura automática do estágio atual do ciclo.`;
+                case 'RSI heurístico':
+                    return `O RSI Heurístico de ${ticker} é de **${item.rsi_heuristic.text}**. Este indicador simplificado (com base na variação de 24h e 7d) mede a força relativa. Valores acima de 70 sugerem sobre-compra (possível realização); abaixo de 30, sobre-venda (possível reversão de alta).`;
+                case 'Alerta de reversão em 30 dias':
+                    return `Análise de Alerta de Reversão para ${ticker}: **${item.reversal_alert.text}**. Baseado em movimentos extremos nos últimos 30 dias, sugere a próxima direção provável do movimento.`;
+                case 'Leitura SOT / falha estrutural':
+                    return `Leitura SOT (Shift of Trend) para ${ticker}: **${item.sot_analysis.text}**. Analisa falhas na continuidade da tendência. ${item.sot_analysis.detail}`;
+                case 'Faixa projetada para a próxima semana':
+                    return `Com base na volatilidade recente de 7 dias, o preço de ${ticker} pode oscilar entre ${formatPrice(value.low)} e ${formatPrice(value.high)} na próxima semana.`;
+                case 'Faixa projetada para 2 semanas':
+                    return `Com base na volatilidade de 7 e 30 dias, a faixa projetada para ${ticker} em 14 dias está entre ${formatPrice(value.low)} e ${formatPrice(value.high)}.`;
+                case 'Faixa projetada para o próximo mês':
+                    return `Com base na volatilidade de 30 dias, a amplitude de oscilação para ${ticker} no próximo mês é projetada entre ${formatPrice(value.low)} e ${formatPrice(value.high)}.`;
+                case 'Preço atual':
+                    return `Preço atual de ${ticker}: ${formatPrice(item.current_price)}. O preço é o dado mais importante e deve ser analisado no contexto das fases Wyckoff e dos níveis Fibonacci.`;
+                case 'Variação 24h':
+                    return `Variação de preço de ${ticker} nas últimas 24 horas: ${formatPercent(item.price_change_percentage_24h_in_currency)}. Indica o impulso de curto prazo.`;
+                case 'Variação 1h':
+                    return `Variação de preço de ${ticker} na última hora: ${formatPercent(item.price_change_percentage_1h_in_currency)}. Indicador de momentum muito curto, útil para day-trading.`;
+                case 'Variação 7d / 30d':
+                    return `Variação de ${ticker} em 7 dias: ${formatPercent(item.price_change_percentage_7d_in_currency)}. Variação em 30 dias: ${formatPercent(item.price_change_percentage_30d_in_currency)}. Essencial para identificar o contexto do ciclo (tendência de médio prazo).`;
+                case 'MktCap / Volume 24h':
+                    return `Relação MktCap / Volume 24h. Um alto volume em relação à capitalização pode indicar um grande interesse e potencial para alta volatilidade.`;
+                case 'Score de atração':
+                    return `O Score de Atração de ${ticker} é de **${item.attraction_score.toFixed(0)}**. Combina desconto do ATH, fase Wyckoff e RSI. Um score alto sugere uma assimetria risco-retorno mais favorável para estudo de compras (ativo descontado, em fase de acumulação e/ou sobre-vendido).`;
+                case 'Top Valorizadas (24h)':
+                    return `O ativo ${ticker} está com forte valorização de ${formatPercent(item.price_change_percentage_24h_in_currency)} nas últimas 24 horas. Indica **forte impulso de curto prazo**, mas requer cautela, pois pode estar próximo da exaustão (sobre-compra) se o RSI for alto.`;
+                case 'Top Desvalorizadas (24h)':
+                    return `O ativo ${ticker} está em forte desvalorização, com queda de ${formatPercent(item.price_change_percentage_24h_in_currency)} nas últimas 24 horas. Indica **forte pressão vendedora de curto prazo**. Pode gerar oportunidades de estudo de compra se coincidir com um bom Score de Atração/RSI baixo.`;
+                case 'Top Atração (Forte Compra)':
+                    return `O Score de Atração de ${ticker} é de ${item.attraction_score.toFixed(0)}. Este score combina o desconto do ATH, a fase Wyckoff e o RSI. Um score alto sugere uma **assimetria risco-retorno mais favorável para estudo de compras** (ativo descontado, em fase de acumulação e/ou sobre-vendido).`;
+                case 'Top Sobre-venda (Fraco)':
+                    return `O RSI heurístico de ${ticker} está em ${item.rsi_heuristic.text}. Valores baixos (abaixo de 30) como este indicam que o ativo está **muito sobre-vendido**, sinalizando potencial exaustão da força vendedora e uma possível reversão de alta, se houver volume.`;
+                default:
+                    return 'Métrica explicativa do comportamento de preço e do contexto Wyckoff/Fibonacci. Use sempre em conjunto com gestão de risco e análise qualitativa do projeto.';
+            }
+        }
+
+        function drawSparkline(canvas, data) {
+            if (!canvas || !data || !data.length) return;
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const width = canvas.clientWidth * dpr;
+            const height = canvas.clientHeight * dpr;
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const min = Math.min(...data);
+            const max = Math.max(...data);
+            const range = max - min || 1;
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.lineWidth = 1.3 * dpr;
+            ctx.strokeStyle = '#3861fb';
+            ctx.beginPath();
+
+            data.forEach((value, index) => {
+                const x = (index / (data.length - 1)) * width;
+                const y = height - ((value - min) / range) * height;
+                if (index === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+
+            ctx.stroke();
+        }
+
+
+        // --- FUNÇÕES PRINCIPAIS DE DADOS E RENDERIZAÇÃO (Mantidas) ---
+
+        async function fetchMarketData() {
+            const ids = TOKENS_CONFIG.map(t => t.id).join(',');
+            const url = `${API_BASE}${MARKETS_ENDPOINT}?vs_currency=usd&ids=${ids}&sparkline=true&price_change_percentage=1h,24h,7d,30d`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Erro ao buscar dados da API do CoinGecko.');
+                const data = await response.json();
+
+                const mappedData = data.map(item => {
+                    const tokenInfo = TOKENS_CONFIG.find(t => t.id === item.id);
+                    if (!tokenInfo) return null;
+
+                    const rsiHeuristic = calculateRSIHeuristic(
+                        item.price_change_percentage_24h_in_currency,
+                        item.price_change_percentage_7d_in_currency
+                    );
+
+                    const wyckoffDynamic = generateDynamicWyckoffSignal({
+                        ...item,
+                        price_change_percentage_7d_in_currency: item.price_change_percentage_7d_in_currency,
+                        price_change_percentage_30d_in_currency: item.price_change_percentage_30d_in_currency
+                    });
+
+                    const athDropPct = item.ath ? ((item.current_price - item.ath) / item.ath) * 100 : null;
+                    const erScore = calculateERScore(
+                        item.price_change_percentage_24h_in_currency,
+                        item.price_change_percentage_7d_in_currency,
+                        item.market_cap
+                    );
+                    const attractionScore = calculateAttractionScore(
+                        athDropPct,
+                        parseFloat(rsiHeuristic.text === 'N/D' ? '50' : rsiHeuristic.text),
+                        wyckoffDynamic.phase,
+                        erScore
+                    );
+
+                    const sotAnalysis = calculateSOTSignal(
+                        item.price_change_percentage_1h_in_currency,
+                        item.price_change_percentage_24h_in_currency,
+                        item.price_change_percentage_7d_in_currency
+                    );
+
+                    const reversalAlert = calculateReversalAlert(item);
+                    const staticWyckoff = STATIC_WYCKOFF_CONTEXT[tokenInfo.ticker] || 'Sem contexto estático específico definido para este ativo.';
+
+                    return {
+                        ...item,
+                        ticker: tokenInfo.ticker,
+                        name: tokenInfo.name,
+                        rsi_heuristic: rsiHeuristic,
+                        wyckoff_dynamic: wyckoffDynamic,
+                        attraction_score: attractionScore,
+                        er_score: erScore,
+                        sot_analysis: sotAnalysis,
+                        reversal_alert: reversalAlert,
+                        static_wyckoff: staticWyckoff,
+                        ath_drop_pct: athDropPct,
+                        sparkline_data: item.sparkline_in_7d ? item.sparkline_in_7d.price : null
+                    };
+                }).filter(Boolean);
+
+                allCryptoData = mappedData;
+                renderAll();
+                checkAlerts(mappedData);
+
+                document.getElementById('last-update').textContent =
+                    'Última atualização: ' + new Date().toLocaleTimeString('pt-BR');
+
+                startAutoRefresh();
+            } catch (error) {
+                console.error(error);
+                CARD_CONTAINER.innerHTML = `
+                    <div class="card" style="text-align:center;">
+                        <p style="margin-bottom:8px;font-weight:600;color:#dc2626;">
+                            Erro ao carregar dados do CoinGecko.
+                        </p>
+                        <p style="margin:0 0 10px;font-size:0.76rem;color:var(--text-muted);">
+                            Verifique sua conexão e toque em "Atualizar agora" para tentar novamente.
+                        </p>
+                        <button onclick="retryFetchData()"
+                                style="border:none;border-radius:999px;padding:6px 12px;background:#3861fb;color:#fff;font-size:0.78rem;font-weight:600;cursor:pointer;">
+                            Tentar recarregar
+                        </button>
+                    </div>`;
+                document.getElementById('last-update').textContent =
+                    'Última atualização: falha ao acessar a API.';
+                RANKING_CONTAINER.innerHTML =
+                    '<div style="text-align:center;color:#dc2626;">Não foi possível carregar o ranking.</div>';
+                HIGHLIGHT_CONTAINER.innerHTML =
+                    '<div style="text-align:center;grid-column:1/span 4;color:#dc2626;">Não foi possível carregar os destaques.</div>';
+            }
+        }
+
+        function retryFetchData() {
+            showToast('Recarregando dados...', 2000);
+            fetchMarketData();
+        }
+
+        function applyFilters(data) {
+            return data.filter(item => {
+                if (currentWyckoffFilter !== 'all') {
+                    if (item.wyckoff_dynamic.phase !== currentWyckoffFilter) return false;
+                }
+                if (currentSearchTerm) {
+                    const term = currentSearchTerm.toLowerCase();
+                    const matchTicker = item.ticker.toLowerCase().includes(term);
+                    const matchName = (item.name || '').toLowerCase().includes(term);
+                    if (!matchTicker && !matchName) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderAll() {
+            const filtered = applyFilters(allCryptoData);
+            renderCards(filtered);
+            renderRankingDashboard(allCryptoData);
+            renderHighlightsDashboard(allCryptoData);
+        }
+
+        function renderCards(data) {
+            if (!data || data.length === 0) {
+                CARD_CONTAINER.innerHTML =
+                    '<div class="card" style="text-align:center;font-size:0.8rem;">Nenhum ativo corresponde aos filtros atuais.</div>';
+                return;
+            }
+
+            let html = '';
+            data.forEach(item => {
+                const change1h = item.price_change_percentage_1h_in_currency;
+                const change24h = item.price_change_percentage_24h_in_currency;
+                const rsi = item.rsi_heuristic;
+                const wyck = item.wyckoff_dynamic;
+                const fib = calculateFibTargets(item.current_price);
+                const range = estimateFutureRange(
+                    item.current_price,
+                    item.price_change_percentage_7d_in_currency,
+                    item.price_change_percentage_30d_in_currency
+                );
+
+                let scoreClass = 'score-mid';
+                if (item.attraction_score !== null) {
+                    if (item.attraction_score >= 70) scoreClass = 'score-high';
+                    else if (item.attraction_score <= 40) scoreClass = 'score-low';
+                }
+
+                const change24Class =
+                    change24h > 0 ? 'positive' : change24h < 0 ? 'negative' : 'neutral';
+
+                html += `
+                    <div class="card" data-ticker="${item.ticker}" data-wyckoff-phase="${wyck.phase}">
+                        <div class="card-header">
+                            <div class="card-left">
+                                <div>
+                                    <div class="ticker">${item.ticker}</div>
+                                    <div class="token-name">${item.name}</div>
+                                </div>
+                                <span class="badge">${wyck.text}</span>
+                            </div>
+                            <div>
+                                <div class="price metric-clickable-header"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Preço atual">
+                                    ${formatPrice(item.current_price)}
+                                </div>
+                                <div class="price-change ${change24Class} metric-clickable-header"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Variação 24h">
+                                    24h: ${formatPercent(change24h)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-main-row">
+                            <div class="main-metrics">
+                                <div class="metric-row metric-clickable"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Variação 1h">
+                                    <span class="metric-label">Variação 1h</span>
+                                    <span class="metric-value ${change1h > 0 ? 'positive' : change1h < 0 ? 'negative' : 'neutral'}">
+                                        ${formatPercent(change1h)}
+                                    </span>
+                                </div>
+                                <div class="metric-row metric-clickable"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Variação 7d / 30d">
+                                    <span class="metric-label">Variação 7d / 30d</span>
+                                    <span class="metric-value">
+                                        ${formatPercent(item.price_change_percentage_7d_in_currency)} /
+                                        ${formatPercent(item.price_change_percentage_30d_in_currency)}
+                                    </span>
+                                </div>
+                                <div class="metric-row metric-clickable"
+                                     data-ticker="${item.ticker}"
+                                     data-label="MktCap / Volume 24h">
+                                    <span class="metric-label">MktCap / Volume 24h</span>
+                                    <span class="metric-value">
+                                        ${formatDollarValue(item.market_cap)} /
+                                        ${formatDollarValue(item.total_volume)}
+                                    </span>
+                                </div>
+                                <div class="metric-row metric-clickable"
+                                     data-ticker="${item.ticker}"
+                                     data-label="RSI heurístico">
+                                    <span class="metric-label">RSI heurístico</span>
+                                    <span class="metric-value ${rsi.class}">
+                                        ${rsi.text}
+                                    </span>
+                                </div>
+                                <div class="metric-row metric-clickable"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Score de atração">
+                                    <span class="metric-label">Score de atração</span>
+                                    <span class="metric-value">
+                                        ${
+                                            item.attraction_score === null
+                                            ? 'N/D'
+                                            : `<span class="score-badge ${scoreClass}">${item.attraction_score.toFixed(0)}</span>`
+                                        }
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="sparkline-wrapper">
+                                <canvas class="sparkline" id="sparkline-${item.ticker}"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card-toggle">Toque para abrir detalhes Wyckoff/Fibonacci e ferramentas de trade</div>
+
+                        <div class="card-details">
+                            <div class="detail-grid">
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Preço-alvo de compra (Fibonacci)"
+                                     data-type="number"
+                                     data-value="${fib.buy ?? ''}">
+                                    <div class="detail-label">Preço-alvo de compra (Fibonacci)</div>
+                                    <div class="detail-value">${formatPrice(fib.buy)}</div>
+                                    <div class="detail-hint">Zona de desconto sugerida para estudo de entradas.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Preço-alvo de realização (Fibonacci)"
+                                     data-type="number"
+                                     data-value="${fib.sell ?? ''}">
+                                    <div class="detail-label">Preço-alvo de realização (Fibonacci)</div>
+                                    <div class="detail-value">${formatPrice(fib.sell)}</div>
+                                    <div class="detail-hint">Faixa de referência para realização parcial de lucros.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Stop técnico de proteção (Fibonacci)"
+                                     data-type="number"
+                                     data-value="${fib.stopLoss ?? ''}">
+                                    <div class="detail-label">Stop técnico de proteção (Fibonacci)</div>
+                                    <div class="detail-value">${formatPrice(fib.stopLoss)}</div>
+                                    <div class="detail-hint">Nível em que o cenário principal começa a falhar.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Alvo de causa x efeito (Wyckoff + Fib)"
+                                     data-type="number"
+                                     data-value="${fib.causaEfeitoTP ?? ''}">
+                                    <div class="detail-label">Alvo de causa x efeito (Wyckoff + Fib)</div>
+                                    <div class="detail-value">${formatPrice(fib.causaEfeitoTP)}</div>
+                                    <div class="detail-hint">Projeção teórica de efeito da acumulação.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Desconto atual em relação ao topo histórico (ATH)"
+                                     data-type="number"
+                                     data-value="${item.ath_drop_pct ?? ''}">
+                                    <div class="detail-label">Desconto atual em relação ao topo histórico (ATH)</div>
+                                    <div class="detail-value">
+                                        ${item.ath_drop_pct === null ? 'N/D' : item.ath_drop_pct.toFixed(2) + '%'}
+                                    </div>
+                                    <div class="detail-hint">Quão distante o preço está do ATH.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Capitalização de mercado (liquidez estrutural)"
+                                     data-type="text"
+                                     data-value="">
+                                    <div class="detail-label">Capitalização de mercado (liquidez estrutural)</div>
+                                    <div class="detail-value">${formatDollarValue(item.market_cap)}</div>
+                                    <div class="detail-hint">Tamanho do projeto frente ao mercado.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Sinal Wyckoff (dinâmico)"
+                                     data-type="text"
+                                     data-value="${wyck.text}">
+                                    <div class="detail-label">Sinal Wyckoff (dinâmico)</div>
+                                    <div class="detail-value">${wyck.text}</div>
+                                    <div class="detail-hint">Leitura do estágio atual do ciclo.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="RSI heurístico (força relativa aproximada)"
+                                     data-type="number"
+                                     data-value="${rsi.text}">
+                                    <div class="detail-label">RSI heurístico (força relativa aproximada)</div>
+                                    <div class="detail-value ${rsi.class}">${rsi.text}</div>
+                                    <div class="detail-hint">Pressão compradora/vendedora recente.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Alerta de reversão em 30 dias"
+                                     data-type="text"
+                                     data-value="">
+                                    <div class="detail-label">Alerta de reversão em 30 dias</div>
+                                    <div class="detail-value">${item.reversal_alert.text}</div>
+                                    <div class="detail-hint">Resumo dos extremos recentes de 30d.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Leitura SOT / falha estrutural"
+                                     data-type="text"
+                                     data-value="">
+                                    <div class="detail-label">Leitura SOT / falha estrutural</div>
+                                    <div class="detail-value">${item.sot_analysis.text}</div>
+                                    <div class="detail-hint">Falhas na continuidade da tendência.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Faixa projetada para a próxima semana"
+                                     data-type="range"
+                                     data-value="">
+                                    <div class="detail-label">Faixa projetada para a próxima semana</div>
+                                    <div class="detail-value">
+                                        ${formatPrice(range.weekLow)} – ${formatPrice(range.weekHigh)}
+                                    </div>
+                                    <div class="detail-hint">Intervalo de oscilação estimado para 7 dias.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Faixa projetada para 2 semanas"
+                                     data-type="range"
+                                     data-value="">
+                                    <div class="detail-label">Faixa projetada para 2 semanas</div>
+                                    <div class="detail-value">
+                                        ${formatPrice(range.twoWeeksLow)} – ${formatPrice(range.twoWeeksHigh)}
+                                    </div>
+                                    <div class="detail-hint">Visão de 14 dias, útil para swing trades.</div>
+                                </div>
+
+                                <div class="detail-item"
+                                     data-ticker="${item.ticker}"
+                                     data-label="Faixa projetada para o próximo mês"
+                                     data-type="range"
+                                     data-value="">
+                                    <div class="detail-label">Faixa projetada para o próximo mês</div>
+                                    <div class="detail-value">
+                                        ${formatPrice(range.monthLow)} – ${formatPrice(range.monthHigh)}
+                                    </div>
+                                    <div class="detail-hint">Amplitude provável em 30 dias.</div>
+                                </div>
+                            </div>
+
+                            <div class="wyckoff-tag">
+                                <strong>Contexto Wyckoff estático:</strong> ${item.static_wyckoff}
+                            </div>
+
+                            <div class="alert-trade-section">
+                                <h4>Simulação de Trade e Alerta Local</h4>
+                                <div class="trade-buttons">
+                                    <button class="btn-buy" onclick="registerTrade('${item.ticker}', 'buy', ${item.current_price}, ${item.current_price})">
+                                        COMPRAR AGORA (${formatPrice(item.current_price)})
+                                    </button>
+                                    <button class="btn-sell" onclick="registerTrade('${item.ticker}', 'sell', ${item.current_price}, ${item.current_price})">
+                                        VENDER/FECHAR (${formatPrice(item.current_price)})
+                                    </button>
+                                </div>
+
+                                <form class="trade-form" onsubmit="event.preventDefault(); addAlert('${item.ticker}', document.getElementById('alert-type-${item.ticker}').value, document.getElementById('alert-price-${item.ticker}').value); return false;">
+                                    <select id="alert-type-${item.ticker}" required>
+                                        <option value="buy">Alvo de COMPRA (entrada)</option>
+                                        <option value="sell">Alvo de VENDA (saída)</option>
+                                    </select>
+                                    <input type="number" id="alert-price-${item.ticker}" placeholder="Preço alvo em USD (ex: ${fib.buy ? fib.buy.toFixed(2) : '0.00'})" step="any" required>
+                                    <button type="submit">Salvar alerta de preço</button>
+                                </form>
+
+                                <div class="active-alerts-list"></div>
+                                <div class="trade-history-list"></div>
+                            </div>
+                            <div class="tradingview-container" id="tv-${item.ticker}"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            CARD_CONTAINER.innerHTML = html;
+
+            document.querySelectorAll('.card').forEach(card => {
+                const toggle = card.querySelector('.card-toggle');
+                const ticker = card.getAttribute('data-ticker');
+                toggle.addEventListener('click', () => {
+                    const expanded = card.classList.toggle('expanded');
+                    if (expanded) {
+                        initTradingViewWidget(ticker);
+                        renderCardAlerts(ticker);
+                        renderCardTrades(ticker);
+                    }
+                });
+            });
+
+            document.querySelectorAll('.detail-item, .metric-row.metric-clickable, .metric-clickable-header').forEach(el => {
+                el.addEventListener('click', () => {
+                    const ticker = el.getAttribute('data-ticker');
+                    const label = el.getAttribute('data-label');
+                    const type = el.getAttribute('data-type');
+                    const rawValue = el.getAttribute('data-value');
+
+                    const item = allCryptoData.find(c => c.ticker === ticker);
+                    if (!item) return;
+
+                    let value = rawValue;
+                    if (type === 'number') {
+                        value = parseFloat(rawValue);
+                    } else if (type === 'range') {
+                        const range = estimateFutureRange(
+                            item.current_price,
+                            item.price_change_percentage_7d_in_currency,
+                            item.price_change_percentage_30d_in_currency
+                        );
+                        if (label === 'Faixa projetada para a próxima semana')
+                            value = { low: range.weekLow, high: range.weekHigh };
+                        else if (label === 'Faixa projetada para 2 semanas')
+                            value = { low: range.twoWeeksLow, high: range.twoWeeksHigh };
+                        else if (label === 'Faixa projetada para o próximo mês')
+                            value = { low: range.monthLow, high: range.monthHigh };
+                    }
+
+                    const text = getAnalyticalInterpretation(label, value, item);
+                    openMetricTooltip(`${ticker} • ${label}`, text);
+                });
+            });
+
+            data.forEach(item => {
+                const canvas = document.getElementById('sparkline-' + item.ticker);
+                if (canvas && item.sparkline_data) {
+                    drawSparkline(canvas, item.sparkline_data);
+                }
+            });
+        }
+
+        function initTradingViewWidget(ticker) {
+            const containerId = 'tv-' + ticker;
+            const container = document.getElementById(containerId);
+            if (!container || container.getAttribute('data-loaded') === '1') return;
+
+            const symbol = getTradingViewSymbol(ticker);
+            container.setAttribute('data-loaded', '1');
+
+            new TradingView.widget({
+                autosize: true,
+                symbol: symbol,
+                interval: '60',
+                timezone: 'Etc/UTC',
+                theme: 'light',
+                style: '1',
+                locale: 'br',
+                toolbar_bg: '#f1f3f6',
+                enable_publishing: false,
+                hide_top_toolbar: true,
+                hide_legend: true,
+                save_image: false,
+                container_id: containerId
+            });
+        }
+
+        // --- RENDER PARA DESTAQUES ---
+        function renderHighlightsDashboard(data) {
+            if (!data || data.length === 0) {
+                HIGHLIGHT_CONTAINER.innerHTML =
+                    '<div style="text-align:center;grid-column:1/span 4;">Sem dados para destaques.</div>';
+                return;
+            }
+
+            // 1. TOP 10 Valorizadas (24h)
+            const topValued = [...data].sort((a, b) => (b.price_change_percentage_24h_in_currency || -Infinity) - (a.price_change_percentage_24h_in_currency || -Infinity)).slice(0, 10);
+            // 2. TOP 10 Desvalorizadas (24h)
+            const topDevalued = [...data].sort((a, b) => (a.price_change_percentage_24h_in_currency || Infinity) - (b.price_change_percentage_24h_in_currency || Infinity)).slice(0, 10);
+            // 3. TOP 10 Ativos mais fortes (Maior Score de Atração)
+            const topStrong = [...data].sort((a, b) => (b.attraction_score || -Infinity) - (a.attraction_score || -Infinity)).slice(0, 10);
+            // 4. TOP 10 Ativos mais fracos (Menor RSI Heurístico - sugere sobre-venda extrema)
+            const topWeak = [...data].sort((a, b) => (a.rsi_heuristic.value || Infinity) - (b.rsi_heuristic.value || Infinity)).slice(0, 10);
+
+            let html = `
+                <div class="highlight-card">
+                    <h4>Top Valorizadas (24h) 🚀</h4>
+                    ${topValued.map(i => `
+                        <div class="highlight-item"
+                            data-ticker="${i.ticker}"
+                            data-label="Top Valorizadas (24h)"
+                            onclick="openTooltipFromHighlight('${i.ticker}', 'Top Valorizadas (24h)')">
+                            <span>${i.ticker}</span>
+                            <span class="positive">${formatPercent(i.price_change_percentage_24h_in_currency)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="highlight-card">
+                    <h4>Top Desvalorizadas (24h) 🔻</h4>
+                    ${topDevalued.map(i => `
+                        <div class="highlight-item"
+                            data-ticker="${i.ticker}"
+                            data-label="Top Desvalorizadas (24h)"
+                            onclick="openTooltipFromHighlight('${i.ticker}', 'Top Desvalorizadas (24h)')">
+                            <span>${i.ticker}</span>
+                            <span class="negative">${formatPercent(i.price_change_percentage_24h_in_currency)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="highlight-card">
+                    <h4>Top Atração (Forte Compra) ⭐</h4>
+                    ${topStrong.map(i => `
+                        <div class="highlight-item"
+                            data-ticker="${i.ticker}"
+                            data-label="Top Atração (Forte Compra)"
+                            onclick="openTooltipFromHighlight('${i.ticker}', 'Top Atração (Forte Compra)')">
+                            <span>${i.ticker}</span>
+                            <span class="score-badge ${i.attraction_score >= 70 ? 'score-high' : 'score-mid'}">${i.attraction_score === null ? 'N/D' : i.attraction_score.toFixed(0)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="highlight-card">
+                    <h4>Top Sobre-venda (Fraco) 📉</h4>
+                    ${topWeak.map(i => `
+                        <div class="highlight-item"
+                            data-ticker="${i.ticker}"
+                            data-label="Top Sobre-venda (Fraco)"
+                            onclick="openTooltipFromHighlight('${i.ticker}', 'Top Sobre-venda (Fraco)')">
+                            <span>${i.ticker}</span>
+                            <span class="rsi-low">${i.rsi_heuristic.text}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            HIGHLIGHT_CONTAINER.innerHTML = html;
+
+            // Re-adiciona listener para expandir o card ao clicar no item
+            document.querySelectorAll('.highlight-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const ticker = el.getAttribute('data-ticker');
+                    // Verifica se o clique foi na tooltip. Se não foi, expande o card.
+                    if (e.target.tagName !== 'SPAN' || !e.target.closest('.metric-tooltip-overlay')) {
+                        const card = document.querySelector(`.card[data-ticker="${ticker}"]`);
+                        if (!card) return;
+                        card.classList.add('expanded');
+                        initTradingViewWidget(ticker);
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+        }
+
+        // Nova função para abrir tooltip a partir dos destaques
+        window.openTooltipFromHighlight = function(ticker, label) {
+            const item = allCryptoData.find(c => c.ticker === ticker);
+            if (!item) return;
+            const text = getAnalyticalInterpretation(label, null, item);
+            openMetricTooltip(`${ticker} • ${label}`, text);
+        }
+
+        function renderRankingDashboard(data) {
+            if (!data || data.length === 0) {
+                RANKING_CONTAINER.innerHTML =
+                    '<div style="text-align:center;">Sem dados para ranking.</div>';
+            return;
+            }
+
+            let filtered = [...data];
+            if (currentDashboardFilter === 'compra') {
+                filtered = filtered.filter(i => i.wyckoff_dynamic.phase === 'acc');
+                filtered.sort((a, b) => (b.attraction_score || 0) - (a.attraction_score || 0));
+            } else if (currentDashboardFilter === 'venda') {
+                filtered = filtered.filter(i => i.wyckoff_dynamic.phase === 'dist');
+                filtered.sort((a, b) => (b.price_change_percentage_30d_in_currency || 0) -
+                                        (a.price_change_percentage_30d_in_currency || 0));
+            } else {
+                filtered.sort((a, b) => (b.attraction_score || 0) - (a.attraction_score || 0));
+            }
+
+            const top = filtered.slice(0, 8);
+
+            let html = `
+                <div class="ranking-columns">
+                    <div class="ranking-card">
+                        <h4>Top assimetria (score)</h4>
+                        ${top.map(i => `
+                            <div class="ranking-item" data-ticker="${i.ticker}">
+                                <span>${i.ticker}</span>
+                                <span>${i.attraction_score === null ? 'N/D' : i.attraction_score.toFixed(0)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="ranking-card">
+                        <h4>Movimento em 30 dias</h4>
+                        ${top.map(i => `
+                            <div class="ranking-item" data-ticker="${i.ticker}">
+                                <span>${i.ticker}</span>
+                                <span>${formatPercent(i.price_change_percentage_30d_in_currency)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            RANKING_CONTAINER.innerHTML = html;
+
+            document.querySelectorAll('.ranking-item').forEach(el => {
+                el.addEventListener('click', () => {
+                    const ticker = el.getAttribute('data-ticker');
+                    const card = document.querySelector(`.card[data-ticker="${ticker}"]`);
+                    if (!card) return;
+                    card.classList.add('expanded');
+                    initTradingViewWidget(ticker);
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            });
+        }
+
+        function startAutoRefresh() {
+            if (refreshTimer) clearTimeout(refreshTimer);
+            if (countdownTimer) clearInterval(countdownTimer);
+
+            countdownSeconds = REFRESH_INTERVAL_MS / 1000;
+            document.getElementById('countdown').textContent = countdownSeconds + 's';
+
+            countdownTimer = setInterval(() => {
+                countdownSeconds--;
+                if (countdownSeconds <= 0) {
+                    clearInterval(countdownTimer);
+                    fetchMarketData();
+                } else {
+                    document.getElementById('countdown').textContent = countdownSeconds + 's';
+                }
+            }, 1000);
+        }
+
+        function setupEventListeners() {
+            document.getElementById('refresh-button').addEventListener('click', () => {
+                showToast('Atualizando dados agora...', 2000);
+                fetchMarketData();
+            });
+
+            document.getElementById('search-input').addEventListener('input', e => {
+                currentSearchTerm = e.target.value.trim();
+                renderAll();
+            });
+
+            document.querySelectorAll('input[name="wyckoff-filter"]').forEach(r => {
+                r.addEventListener('change', e => {
+                    currentWyckoffFilter = e.target.value;
+                    document.querySelectorAll('#wyckoff-filter-group label').forEach(lbl => {
+                        lbl.classList.remove('active');
+                    });
+                    e.target.parentElement.classList.add('active');
+                    renderAll();
+                });
+            });
+
+            document.querySelectorAll('input[name="dashboard-filter"]').forEach(r => {
+                r.addEventListener('change', e => {
+                    currentDashboardFilter = e.target.value;
+                    document.querySelectorAll('#dashboard-filter-group label').forEach(lbl => {
+                        lbl.classList.remove('active');
+                    });
+                    e.target.parentElement.classList.add('active');
+                    renderRankingDashboard(allCryptoData);
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDataFromStorage();
+            setupEventListeners();
+            fetchMarketData();
+        });
+    </script>
+</body>
+</html>
